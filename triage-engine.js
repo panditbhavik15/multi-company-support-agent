@@ -84,7 +84,9 @@ function detectRequestType(issue, subject, productArea) {
 }
 
 function shouldEscalate(issue, subject, productArea) {
-  const text = `${issue} ${subject}`.toLowerCase();
+  // Strip company brand names first so "HackerRank" does not match the
+  // "hack" escalation keyword and escalate every HackerRank ticket.
+  const text = `${issue} ${subject}`.toLowerCase().replace(/hacker\s*rank/g, '');
   if (['Fraud', 'Data & Privacy'].includes(productArea)) return true;
   return ESCALATION_KEYWORDS.some(k => text.includes(k));
 }
