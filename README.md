@@ -1,223 +1,80 @@
-# 🤖 Multi-Company Support Agent
+# TriageIQ — Multi-Company Support Agent
 
-An AI-powered customer support agent designed to handle queries across multiple companies, identify the right support context, and generate relevant responses based on company-specific information.
+A static web application built with HTML, CSS, and Vanilla JavaScript that classifies, routes, and drafts responses for customer support tickets across **HackerRank**, **Claude (Anthropic)**, and **Visa**.
 
-## 📌 Overview
+## Overview
 
-Customer support systems often struggle to manage requests from multiple companies because each organization may have different products, policies, workflows, and customer requirements.
+Support teams handling inquiries across multiple products need consistent routing and policy-aware escalation. **TriageIQ** runs a deterministic, rule-based triage engine directly in the browser (`triage-engine.js`) paired with an interactive ticket console (`index.html`, `index.css`, `app.js`).
 
-**Multi-Company Support Agent** aims to simplify this process by organizing support queries by company and using the appropriate company-specific knowledge to generate relevant responses.
+Given a company (or `Unknown / None` for automatic detection), subject, issue description, and optional support documentation excerpts, the engine decides whether a ticket can be **auto-replied** using the provided context or **escalated** for human review.
 
-The project provides a foundation for building an intelligent, scalable customer support system that can automate routine inquiries while allowing complex or sensitive cases to be escalated for human review.
+## Features
 
-## ✨ Key Features
+- **Multi-Company Detection:** Supports **HackerRank**, **Claude**, and **Visa**, and automatically infers the company from ticket text when none is selected.
+- **Input Validation & Prompt-Injection Filtering:** Flags empty/gibberish submissions and prompt-injection patterns (e.g. `ignore previous instructions`, `system prompt`) as `invalid` and escalates them.
+- **Classification:** Categorizes tickets by **Product Area** (`Billing`, `Account Access`, `Assessment`, `API`, `Card Services`, `Fraud`, `Technical Issue`, `Feature Request`, `Data & Privacy`, or `General`) and **Request Type** (`product_issue`, `bug`, `feature_request`, or `invalid`).
+- **Policy-Based Escalation:** Automatically escalates high-risk topics (such as `Fraud`, `Data & Privacy`, legal threats, billing disputes, or account compromise) as well as tickets missing sufficient support context (`< 20` characters).
+- **Grounded Responses & Internal Justification:** Drafts a customer-facing reply from the supplied documentation context alongside an internal-only justification explaining the routing decision and a collapsible raw JSON payload.
+- **Built-In Samples & CSV Export:** Cycle through sample tickets for all three companies with **Load Sample** and download session history as a CSV file via **Export CSV** (see [`triage_results.csv`](triage_results.csv) for an example export).
 
-* 🏢 **Multi-Company Support:** Organize and handle customer inquiries for different companies.
-* 🤖 **AI-Powered Responses:** Generate natural-language responses to customer questions.
-* 🔎 **Company-Aware Query Handling:** Use the selected or identified company to guide the support workflow.
-* 📚 **Knowledge-Based Assistance:** Support integration with company FAQs, documentation, and policies.
-* 🔀 **Intelligent Query Routing:** Direct incoming requests to the appropriate support workflow.
-* 🛡️ **Human Escalation:** Allow complex, sensitive, or uncertain requests to be reviewed by a human agent.
-* 🧩 **Modular Architecture:** Provide a foundation for adding new companies, tools, and support capabilities.
-* 📈 **Scalability:** Extend the system as company knowledge bases and support requirements grow.
+## How It Works
 
-*The feature list describes the intended capabilities; actual functionality depends on the implementation in the repository.*
+`window.triageTicket({ issue, subject, company, context })` in [`triage-engine.js`](triage-engine.js) runs five steps:
 
-## 🎯 Project Objectives
+1. **Validate Input** (`isInvalidInput`) — rejects short (`< 8` chars), repetitive, or prompt-injection inputs.
+2. **Detect Company** (`detectCompany`) — uses the selected company or matches keyword lists in `COMPANY_KEYWORDS`; escalates if no company matches.
+3. **Classify Ticket** (`detectProductArea`, `detectRequestType`) — scores keyword matches to assign a product area and request type.
+4. **Evaluate Escalation** (`shouldEscalate`) — checks high-risk areas, `ESCALATION_KEYWORDS`, and whether enough support context was provided.
+5. **Generate Output** (`generateResponse`, `generateJustification`) — returns `{ status, product_area, response, justification, request_type }`.
 
-* Reduce repetitive manual customer support work.
-* Provide company-specific and contextually relevant responses.
-* Improve the consistency of customer support interactions.
-* Make it easier to extend support to additional companies.
-* Establish a foundation for reliable, responsible AI-assisted support.
-
-## 🏗️ System Workflow
+## Project Structure
 
 ```text
-       Customer Query
-              |
-              v
-     Company Identification
-              |
-              v
-       Query Classification
-              |
-              v
-   Company-Specific Knowledge
-              |
-              v
-       AI Response Generation
-              |
-              v
-       Response Validation
-              |
-       +------+------+
-       |             |
-       v             v
-  Safe Response   Human Review
-       |             |
-       +------+------+
-              |
-              v
-       Final Resolution
+multi-company-support-agent/
+├── .github/workflows/node.js.yml   # CI syntax, asset, and unit test checks
+├── index.html                      # Application markup and form/result panels
+├── index.css                       # Styling and responsive layout
+├── app.js                          # UI controller, sample loader, and CSV export
+├── triage-engine.js                # Rule-based ticket triage engine
+├── triage_results.csv              # Sample exported triage log
+├── scripts/check-assets.mjs        # Verifies local asset references in index.html
+├── tests/triage-engine.test.mjs    # Unit tests using Node's built-in test runner
+└── LICENSE                         # MIT License
 ```
 
-This diagram illustrates the intended workflow. The actual implementation may differ.
+## Getting Started
 
-## 🧰 Technology Stack
+No build step, package installation, or backend server is required.
 
-The technologies below are potential components of the system. Confirm the project's dependencies before treating them as implemented.
+1. **Clone the repository:**
 
-* **Programming Language:** Python, if the project is Python-based
-* **AI / LLM:** A compatible language model provider
-* **Knowledge Retrieval:** Search or retrieval-augmented generation (RAG)
-* **Data Sources:** Company-specific FAQs, documentation, and policy files
-* **Configuration:** Environment variables for secrets and settings
-* **Version Control:** Git and GitHub
+   ```bash
+   git clone https://github.com/panditbhavik15/multi-company-support-agent.git
+   cd multi-company-support-agent
+   ```
 
-## 🚀 Getting Started
+2. **Open the app:**
+   - Double-click `index.html` to open it directly in your browser, **or**
+   - Serve it locally with any static server (such as the VS Code **Live Server** extension or `python -m http.server 8000` and visiting `http://localhost:8000`).
 
-### Prerequisites
+3. **Try it out:**
+   - Click **Load Sample** to populate a HackerRank, Claude, or Visa ticket, or enter your own ticket and support context.
+   - Click **Triage Ticket** to view the classification, user-facing response, internal justification, and raw JSON.
+   - Click **Export CSV** to download all triaged tickets from the current session.
 
-If this repository uses Python, you will need:
+## Running Checks & Tests
 
-* Python 3.10 or a version compatible with the project dependencies
-* Git
-* pip
-* Any API credentials required by your configured AI provider
-
-### 1. Clone the repository
+Requires **Node.js 20+** (zero npm dependencies):
 
 ```bash
-git clone https://github.com/panditbhavik15/multi-company-support-agent.git
-cd multi-company-support-agent
+node --check app.js
+node --check triage-engine.js
+node scripts/check-assets.mjs
+node --test tests/*.test.mjs
 ```
 
-### 2. Create a virtual environment
+These match the checks configured in [`.github/workflows/node.js.yml`](.github/workflows/node.js.yml).
 
-**Windows**
+## License
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-**macOS / Linux**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-If the repository contains a `requirements.txt` file:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-If it uses another dependency manager, follow the project's existing configuration.
-
-### 4. Configure environment variables
-
-If the application requires API keys or other credentials, create a local `.env` file using the variables expected by the application.
-
-Example template:
-
-```env
-# Add the variables required by your application.
-# Use the exact names expected by your code.
-
-# AI_PROVIDER_API_KEY=your_api_key_here
-```
-
-Keep API keys private. Do not commit `.env` files or other secrets to GitHub.
-
-### 5. Run the application
-
-Use the entry point defined in your repository. For example, if the project has a `main.py` file:
-
-```bash
-python main.py
-```
-
-Replace this command with the actual entry point if your project uses a different file or framework.
-
-## 💡 Example Use Cases
-
-* Answering product and service questions for different companies.
-* Retrieving information from company-specific documentation.
-* Routing billing, technical, account, and general support inquiries.
-* Helping support teams draft consistent responses.
-* Escalating cases that require human judgment.
-* Extending the system to support additional organizations.
-
-## 🔐 Security and Reliability
-
-A dependable multi-company support system should:
-
-* Keep company-specific information separated and correctly scoped.
-* Protect customer data and API credentials.
-* Avoid generating unsupported answers when reliable information is unavailable.
-* Validate AI-generated responses before taking consequential actions.
-* Escalate sensitive or ambiguous requests when necessary.
-* Log operational events without unnecessarily exposing personal information.
-* Apply appropriate authentication and authorization controls.
-
-These are recommended design principles, not a claim that every control is already implemented.
-
-## 🛣️ Future Improvements
-
-Potential enhancements include:
-
-* [ ] Add a dedicated knowledge base for each company.
-* [ ] Integrate retrieval-augmented generation (RAG).
-* [ ] Add company-aware query classification and routing.
-* [ ] Introduce confidence scoring and response validation.
-* [ ] Add human-in-the-loop review and escalation.
-* [ ] Build a web-based customer support dashboard.
-* [ ] Add conversation history and session management.
-* [ ] Implement automated tests and evaluation metrics.
-* [ ] Add multilingual support.
-* [ ] Introduce monitoring and performance analytics.
-* [ ] Add deployment configuration and API documentation.
-
-## 🧪 Testing
-
-If the project includes automated tests, run the command configured for its test framework.
-
-For a Python project using pytest:
-
-```bash
-python -m pip install pytest
-python -m pytest
-```
-
-Add or adapt tests for company identification, knowledge retrieval, response quality, access control, and escalation behavior.
-
-## 🤝 Contributing
-
-Contributions, bug reports, and feature suggestions are welcome.
-
-1. Fork this repository.
-2. Create a feature branch.
-3. Implement and test your changes.
-4. Commit your changes with a descriptive message.
-5. Open a pull request with a summary of your contribution.
-
-## 📄 License
-
-No license is specified in this draft. Add the license that applies to your repository and include the corresponding `LICENSE` file before publishing licensing terms.
-
-## 👨‍💻 Author
-
-**Bhavik Pandit**
-
-* GitHub: [@panditbhavik15](https://github.com/panditbhavik15)
-
----
-
-⭐ If you find this project useful, consider starring the repository and sharing your feedback.
-
-*Building toward more useful, context-aware, and reliable AI customer support.*
+Licensed under the [MIT License](LICENSE).
