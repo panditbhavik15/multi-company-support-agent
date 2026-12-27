@@ -1,20 +1,30 @@
-// Verifies that every local file referenced from index.html actually exists.
+// Verifies that every local file referenced from the HTML pages actually exists.
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readFileSync(join(root, 'index.html'), 'utf8');
+const pages = ['index.html', 'login.html', 'dashboard.html'];
+let totalRefs = 0;
+const missing = [];
 
-const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
-  .map((match) => match[1])
-  .filter((ref) => !/^(?:[a-z]+:|\/\/|#)/i.test(ref));
-
-const missing = refs.filter((ref) => !existsSync(join(root, ref.split('?')[0])));
+for (const page of pages) {
+  const html = readFileSync(join(root, page), 'utf8');
+  // Root-relative references are server routes or root assets, not files relative to the page.
+  const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
+    .map((match) => match[1])
+    .filter((ref) => !/^(?:[a-z]+:|\/\/|\/|#)/i.test(ref));
+  totalRefs += refs.length;
+  for (const ref of refs) {
+    if (!existsSync(join(root, ref.split('?')[0]))) {
+      missing.push(`${page} -> ${ref}`);
+    }
+  }
+}
 
 if (missing.length > 0) {
-  console.error(`index.html references missing file(s): ${missing.join(', ')}`);
+  console.error(`Missing local asset reference(s): ${missing.join(', ')}`);
   process.exit(1);
 }
 
-console.log(`Checked ${refs.length} local asset reference(s) in index.html.`);
+console.log(`Checked ${totalRefs} local asset reference(s) across ${pages.length} HTML pages.`);

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — TriageIQ</title>
+  <meta name="description" content="TriageIQ multi-company support dashboard for tickets, companies, teams, and activity." />
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body class="app-body">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="app-shell" id="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-head">
+        <a class="brand" href="/dashboard" aria-label="TriageIQ dashboard">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="2" y="2" width="28" height="28" rx="8" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M10 16h12M16 10v12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">Triage<span>IQ</span></span>
+        </a>
+        <button type="button" class="icon-button sidebar-close" id="sidebar-close" aria-label="Close navigation">✕</button>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard sections">
+        <p class="nav-label">Workspace</p>
+        <button type="button" class="nav-item is-active" data-section="overview" id="nav-overview" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-section="tickets" id="nav-tickets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M12 8v8" stroke-dasharray="2 2"/></svg>
+          <span>Tickets</span>
+        </button>
+        <button type="button" class="nav-item" data-section="companies" id="nav-companies">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10"/><path d="M2 21h20"/><path d="M8 7h3M8 11h3M8 15h3"/></svg>
+          <span>Companies</span>
+        </button>
+        <button type="button" class="nav-item" data-section="team" id="nav-team">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Team</span>
+        </button>
+        <button type="button" class="nav-item" data-section="activity" id="nav-activity">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Activity</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="user-card" aria-label="Signed in user">
+          <div class="avatar" id="sidebar-avatar" aria-hidden="true">?</div>
+          <div class="user-card-text">
+            <p class="user-name" id="sidebar-user-name">Loading…</p>
+            <p class="muted small" id="sidebar-user-role"></p>
+            <p class="muted small" id="sidebar-user-company"></p>
+          </div>
+        </div>
+        <a class="side-link" href="/">Classic triage console</a>
+        <button type="button" class="btn btn-ghost btn-block" id="logout-button">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-button menu-button" id="menu-button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+          <div class="topbar-titles">
+            <p class="eyebrow" id="page-eyebrow">Workspace</p>
+            <h1 id="page-title">Overview</h1>
+            <p class="muted small" id="page-subtitle">Live support metrics</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="scope-control" id="scope-control" hidden>
+            <label for="scope-company">Viewing</label>
+            <select id="scope-company" aria-label="Company workspace scope">
+              <option value="">All companies</option>
+            </select>
+          </div>
+          <button type="button" class="icon-button" id="refresh-button" aria-label="Refresh dashboard data" title="Refresh data">⟳</button>
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme" aria-pressed="false">
+            <span id="theme-toggle-icon" aria-hidden="true">◐</span>
+            <span id="theme-toggle-label">Theme</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content" id="main-content" tabindex="-1">
+        <!-- Overview -->
+        <section class="page-section" id="section-overview" aria-labelledby="overview-heading">
+          <div class="section-heading">
+            <div>
+              <h2 id="overview-heading">Support overview</h2>
+              <p class="muted">Counts come directly from your ticket database for the selected workspace.</p>
+            </div>
+            <div class="heading-actions">
+              <button type="button" class="btn btn-secondary" id="overview-view-tickets">View tickets</button>
+              <button type="button" class="btn btn-primary" id="overview-new-ticket">New ticket</button>
+            </div>
+          </div>
+          <div id="overview-content" class="overview-content" aria-live="polite">
+            <div class="loading-state">Loading overview…</div>
+          </div>
+        </section>
+
+        <!-- Tickets -->
+        <section class="page-section" id="section-tickets" aria-labelledby="tickets-heading" hidden>
+          <div class="section-heading">
+            <div>
+              <h2 id="tickets-heading">Tickets</h2>
+              <p class="muted">Search, filter, assign, and resolve support tickets in your workspace.</p>
+            </div>
+            <div class="heading-actions">
+              <button type="button" class="btn btn-primary" id="new-ticket-button">New ticket</button>
+            </div>
+          </div>
+
+          <div class="panel filters-panel">
+            <form id="ticket-filters" class="filter-grid" role="search" aria-label="Filter tickets">
+              <div class="filter-field filter-search">
+                <label for="ticket-search">Search</label>
+                <input type="search" id="ticket-search" name="q" placeholder="Ticket #, subject, customer…" autocomplete="off" />
+              </div>
+              <div class="filter-field">
+                <label for="ticket-filter-status">Status</label>
+                <select id="ticket-filter-status" name="status">
+                  <option value="">All statuses</option>
+                  <option value="open">Open</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="pending">Pending</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="closed">Closed</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="ticket-filter-priority">Priority</label>
+                <select id="ticket-filter-priority" name="priority">
+                  <option value="">All priorities</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="critical">Critical</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="ticket-filter-category">Category</label>
+                <select id="ticket-filter-category" name="category">
+                  <option value="">All categories</option>
+                  <option value="Billing">Billing</option>
+                  <option value="Account Access">Account Access</option>
+                  <option value="Assessment">Assessment</option>
+                  <option value="API">API</option>
+                  <option value="Card Services">Card Services</option>
+                  <option value="Fraud">Fraud</option>
+                  <option value="Technical Issue">Technical Issue</option>
+                  <option value="Feature Request">Feature Request</option>
+                  <option value="Data &amp; Privacy">Data &amp; Privacy</option>
+                  <option value="General">General</option>
+                </select>
+              </div>
+              <div class="filter-field" id="ticket-filter-assignee-field">
+                <label for="ticket-filter-assignee">Assignee</label>
+                <select id="ticket-filter-assignee" name="assignedAgentId">
+                  <option value="">All assignees</option>
+                  <option value="unassigned">Unassigned</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="ticket-filter-sort">Sort by</label>
+                <select id="ticket-filter-sort" name="sort">
+                  <option value="updated_desc">Recently updated</option>
+                  <option value="created_desc">Newest first</option>
+                  <option value="priority">Priority (high to low)</option>
+                </select>
+              </div>
+            </form>
+            <div class="filter-actions">
+              <button type="button" class="btn btn-ghost btn-small" id="clear-ticket-filters">Clear filters</button>
+              <span class="muted small" id="ticket-result-summary" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="panel table-panel">
+            <div id="ticket-list-container">
+              <div class="loading-state">Loading tickets…</div>
+            </div>
+            <div class="pagination" id="ticket-pagination" hidden>
+              <button type="button" class="btn btn-secondary btn-small" id="ticket-prev">Previous</button>
+              <span class="muted small" id="ticket-page-info"></span>
+              <button type="button" class="btn btn-secondary btn-small" id="ticket-next">Next</button>
+              <label class="pagination-limit" for="ticket-limit">
+                Rows
+                <select id="ticket-limit">
+                  <option value="10">10</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Companies -->
+        <section class="page-section" id="section-companies" aria-labelledby="companies-heading" hidden>
+          <div class="section-heading">
+            <div>
+              <h2 id="companies-heading">Companies</h2>
+              <p class="muted" id="companies-subtitle">Company workspaces, profiles, and support settings.</p>
+            </div>
+            <div class="heading-actions">
+              <button type="button" class="btn btn-primary" id="new-company-button">Onboard company</button>
+            </div>
+          </div>
+          <div class="panel toolbar-panel">
+            <div class="filter-field filter-search">
+              <label for="company-search">Search companies</label>
+              <input type="search" id="company-search" placeholder="Name, slug, or domain…" autocomplete="off" />
+            </div>
+          </div>
+          <div id="companies-content">
+            <div class="loading-state">Loading companies…</div>
+          </div>
+        </section>
+
+        <!-- Team -->
+        <section class="page-section" id="section-team" aria-labelledby="team-heading" hidden>
+          <div class="section-heading">
+            <div>
+              <h2 id="team-heading">Team</h2>
+              <p class="muted">Team members, roles, and ticket assignments in your workspace.</p>
+            </div>
+            <div class="heading-actions">
+              <button type="button" class="btn btn-primary" id="add-team-button">Add team member</button>
+            </div>
+          </div>
+          <div class="panel filters-panel">
+            <form id="team-filters" class="filter-grid filter-grid-compact" role="search" aria-label="Filter team members">
+              <div class="filter-field filter-search">
+                <label for="team-search">Search</label>
+                <input type="search" id="team-search" placeholder="Name or email…" autocomplete="off" />
+              </div>
+              <div class="filter-field">
+                <label for="team-filter-role">Role</label>
+                <select id="team-filter-role">
+                  <option value="">All roles</option>
+                  <option value="super_admin">Super Admin</option>
+                  <option value="company_admin">Company Admin</option>
+                  <option value="support_agent">Support Agent</option>
+                  <option value="customer">Customer</option>
+                </select>
+              </div>
+            </form>
+            <div class="filter-actions">
+              <button type="button" class="btn btn-ghost btn-small" id="clear-team-filters">Clear filters</button>
+              <span class="muted small" id="team-result-summary" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="panel table-panel">
+            <div id="team-list-container">
+              <div class="loading-state">Loading team…</div>
+            </div>
+            <div class="pagination" id="team-pagination" hidden>
+              <button type="button" class="btn btn-secondary btn-small" id="team-prev">Previous</button>
+              <span class="muted small" id="team-page-info"></span>
+              <button type="button" class="btn btn-secondary btn-small" id="team-next">Next</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Activity -->
+        <section class="page-section" id="section-activity" aria-labelledby="activity-heading" hidden>
+          <div class="section-heading">
+            <div>
+              <h2 id="activity-heading">Activity</h2>
+              <p class="muted">Recent ticket updates, agent activity, and audit history.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="tabs" role="tablist" aria-label="Activity views">
+              <button type="button" class="tab is-active" id="activity-tab-activity" role="tab" aria-selected="true" aria-controls="activity-content">Ticket activity</button>
+              <button type="button" class="tab" id="activity-tab-audit" role="tab" aria-selected="false" aria-controls="activity-content">Audit log</button>
+            </div>
+            <div id="activity-content" class="activity-content" aria-live="polite">
+              <div class="loading-state">Loading activity…</div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>TriageIQ · Core Support System</span>
+        <span>Live data from the workspace database</span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <!-- Ticket detail dialog -->
+  <dialog id="ticket-dialog" class="modal modal-wide" aria-labelledby="ticket-detail-title">
+    <div class="modal-card">
+      <header class="modal-header">
+        <div>
+          <p class="eyebrow" id="ticket-detail-number">Ticket</p>
+          <h2 id="ticket-detail-title">Ticket details</h2>
+        </div>
+        <button type="button" class="icon-button" data-close-dialog aria-label="Close ticket details">✕</button>
+      </header>
+      <div class="modal-body" id="ticket-detail-content">
+        <div class="loading-state">Loading ticket…</div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- New ticket dialog -->
+  <dialog id="ticket-create-dialog" class="modal modal-wide" aria-labelledby="ticket-create-title">
+    <form class="modal-card" id="ticket-create-form" novalidate>
+      <header class="modal-header">
+        <div>
+          <p class="eyebrow">Support request</p>
+          <h2 id="ticket-create-title">New ticket</h2>
+        </div>
+        <button type="button" class="icon-button" data-close-dialog aria-label="Close new ticket form">✕</button>
+      </header>
+      <div class="modal-body">
+        <div class="form-alert" id="ticket-create-alert" role="alert" hidden></div>
+        <div class="form-field" id="ticket-create-company-field">
+          <label for="ticket-create-company">Company</label>
+          <select id="ticket-create-company" name="companyId">
+            <option value="">Select a company…</option>
+          </select>
+          <p class="field-error" data-error-for="companyId" aria-live="polite"></p>
+        </div>
+        <p class="form-hint" id="ticket-create-company-note"></p>
+        <div class="form-field">
+          <label for="ticket-create-subject">Subject</label>
+          <input type="text" id="ticket-create-subject" name="subject" placeholder="Short summary of the issue" maxlength="200" required />
+          <p class="field-error" data-error-for="subject" aria-live="polite"></p>
+        </div>
+        <div class="form-field">
+          <label for="ticket-create-description">Description</label>
+          <textarea id="ticket-create-description" name="description" rows="5" placeholder="Describe what happened, what you expected, and any steps to reproduce." maxlength="10000" required></textarea>
+          <p class="field-error" data-error-for="description" aria-live="polite"></p>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="ticket-create-category">Category</label>
+            <select id="ticket-create-category" name="category">
+              <option value="">Auto — let TriageIQ classify</option>
+              <option value="Billing">Billing</option>
+              <option value="Account Access">Account Access</option>
+              <option value="Assessment">Assessment</option>
+              <option value="API">API</option>
+              <option value="Card Services">Card Services</option>
+              <option value="Fraud">Fraud</option>
+              <option value="Technical Issue">Technical Issue</option>
+              <option value="Feature Request">Feature Request</option>
+              <option value="Data &amp; Privacy">Data &amp; Privacy</option>
+              <option value="General">General</option>
+            </select>
+            <p class="field-error" data-error-for="category" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label for="ticket-create-priority">Priority</label>
+            <select id="ticket-create-priority" name="priority">
+              <option value="">Auto — use suggested priority</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+            <p class="field-error" data-error-for="priority" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="form-grid" id="ticket-create-staff-fields">
+          <div class="form-field">
+            <label for="ticket-create-customer-name">Customer name <span class="optional">(optional)</span></label>
+            <input type="text" id="ticket-create-customer-name" name="customerName" placeholder="Walk-in customer" maxlength="120" />
+            <p class="field-error" data-error-for="customerName" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label for="ticket-create-customer-email">Customer email <span class="optional">(optional)</span></label>
+            <input type="email" id="ticket-create-customer-email" name="customerEmail" placeholder="customer@example.com" />
+            <p class="field-error" data-error-for="customerEmail" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="form-field" id="ticket-create-assignee-field">
+          <label for="ticket-create-assignee">Assign to <span class="optional">(optional)</span></label>
+          <select id="ticket-create-assignee" name="assignedAgentId">
+            <option value="">Unassigned (use company auto-assign setting)</option>
+          </select>
+          <p class="field-error" data-error-for="assignedAgentId" aria-live="polite"></p>
+        </div>
+        <p class="form-hint" id="ticket-create-hint">Every new ticket is classified on the server. Leave Category and Priority on Auto to keep the suggested values.</p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="ticket-create-submit">Create ticket</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Company create/edit dialog -->
+  <dialog id="company-dialog" class="modal modal-wide" aria-labelledby="company-dialog-title">
+    <form class="modal-card" id="company-form" novalidate>
+      <header class="modal-header">
+        <div>
+          <p class="eyebrow" id="company-dialog-eyebrow">Workspace</p>
+          <h2 id="company-dialog-title">Onboard company</h2>
+        </div>
+        <button type="button" class="icon-button" data-close-dialog aria-label="Close company form">✕</button>
+      </header>
+      <div class="modal-body">
+        <div class="form-alert" id="company-form-alert" role="alert" hidden></div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="company-name">Company name</label>
+            <input type="text" id="company-name" name="name" placeholder="Acme Support" maxlength="120" required />
+            <p class="field-error" data-error-for="name" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label for="company-slug">Slug</label>
+            <input type="text" id="company-slug" name="slug" placeholder="acme-support" maxlength="60" />
+            <p class="form-hint" id="company-slug-hint">Lowercase letters, numbers, and hyphens.</p>
+            <p class="field-error" data-error-for="slug" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="company-domain">Domain <span class="optional">(optional)</span></label>
+            <input type="text" id="company-domain" name="domain" placeholder="acme.example" maxlength="120" />
+            <p class="field-error" data-error-for="domain" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label for="company-support-email">Support email <span class="optional">(optional)</span></label>
+            <input type="email" id="company-support-email" name="supportEmail" placeholder="support@acme.example" />
+            <p class="field-error" data-error-for="supportEmail" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="company-logo-url">Logo URL <span class="optional">(optional)</span></label>
+          <input type="url" id="company-logo-url" name="logoUrl" placeholder="https://example.com/logo.png" maxlength="500" />
+          <p class="form-hint">Use an https:// image URL. Binary logo uploads are not supported in this release.</p>
+          <p class="field-error" data-error-for="logoUrl" aria-live="polite"></p>
+        </div>
+
+        <h3 class="form-section-title">Support settings</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="company-sla-hours">SLA target (hours)</label>
+            <input type="number" id="company-sla-hours" name="slaHours" min="1" max="720" step="1" value="24" required />
+            <p class="field-error" data-error-for="slaHours" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label for="company-default-priority">Default priority</label>
+            <select id="company-default-priority" name="defaultPriority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+            <p class="field-error" data-error-for="defaultPriority" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="company-timezone">Timezone</label>
+            <input type="text" id="company-timezone" name="timezone" placeholder="UTC" maxlength="64" value="UTC" />
+            <p class="field-error" data-error-for="timezone" aria-live="polite"></p>
+          </div>
+          <div class="form-field checkbox-field">
+            <label class="checkbox" for="company-auto-assign">
+              <input type="checkbox" id="company-auto-assign" name="autoAssign" />
+              <span>Auto-assign new tickets to an active agent</span>
+            </label>
+            <p class="field-error" data-error-for="autoAssign" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="company-welcome">Welcome message <span class="optional">(optional)</span></label>
+          <textarea id="company-welcome" name="welcomeMessage" rows="3" maxlength="500" placeholder="Shown to staff as company support context."></textarea>
+          <p class="field-error" data-error-for="welcomeMessage" aria-live="polite"></p>
+        </div>
+        <div class="form-field checkbox-field" id="company-active-field" hidden>
+          <label class="checkbox" for="company-active">
+            <input type="checkbox" id="company-active" name="isActive" />
+            <span>Company workspace is active</span>
+          </label>
+          <p class="field-error" data-error-for="isActive" aria-live="polite"></p>
+        </div>
+
+        <div class="onboarding-block" id="company-admin-section">
+          <div class="onboarding-head">
+            <div>
+              <h3 class="form-section-title">Initial Company Admin</h3>
+              <p class="form-hint">Create the first administrator for this company. They can sign in immediately after onboarding.</p>
+            </div>
+            <label class="checkbox" for="company-admin-enable">
+              <input type="checkbox" id="company-admin-enable" checked />
+              <span>Create admin</span>
+            </label>
+          </div>
+          <div id="company-admin-fields">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="company-admin-name">Admin name</label>
+                <input type="text" id="company-admin-name" name="adminName" placeholder="Company Admin" maxlength="100" />
+                <p class="field-error" data-error-for="admin.name" aria-live="polite"></p>
+              </div>
+              <div class="form-field">
+                <label for="company-admin-email">Admin email</label>
+                <input type="email" id="company-admin-email" name="adminEmail" placeholder="admin@acme.example" />
+                <p class="field-error" data-error-for="admin.email" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="company-admin-password">Admin password</label>
+              <input type="password" id="company-admin-password" name="adminPassword" autocomplete="new-password" placeholder="At least 8 characters with a letter and a number" />
+              <p class="form-hint">Use 8–128 characters with at least one letter and one number. The password is hashed before storage.</p>
+              <p class="field-error" data-error-for="admin.password" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="company-submit">Save company</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Team member create/edit dialog -->
+  <dialog id="user-dialog" class="modal" aria-labelledby="user-dialog-title">
+    <form class="modal-card" id="user-form" novalidate>
+      <header class="modal-header">
+        <div>
+          <p class="eyebrow">Team management</p>
+          <h2 id="user-dialog-title">Add team member</h2>
+        </div>
+        <button type="button" class="icon-button" data-close-dialog aria-label="Close team member form">✕</button>
+      </header>
+      <div class="modal-body">
+        <div class="form-alert" id="user-form-alert" role="alert" hidden></div>
+        <div class="form-field">
+          <label for="user-name">Full name</label>
+          <input type="text" id="user-name" name="name" autocomplete="off" placeholder="Full name" maxlength="100" required />
+          <p class="field-error" data-error-for="name" aria-live="polite"></p>
+        </div>
+        <div class="form-field">
+          <label for="user-email">Email address</label>
+          <input type="email" id="user-email" name="email" autocomplete="off" placeholder="person@company.com" />
+          <p class="form-hint" id="user-email-hint"></p>
+          <p class="field-error" data-error-for="email" aria-live="polite"></p>
+        </div>
+        <div class="form-field">
+          <label for="user-password" id="user-password-label">Password</label>
+          <input type="password" id="user-password" name="password" autocomplete="new-password" />
+          <p class="form-hint" id="user-password-hint">Use 8–128 characters with at least one letter and one number.</p>
+          <p class="field-error" data-error-for="password" aria-live="polite"></p>
+        </div>
+        <div class="form-field">
+          <label for="user-role">Role</label>
+          <select id="user-role" name="role" required></select>
+          <p class="field-error" data-error-for="role" aria-live="polite"></p>
+        </div>
+        <div class="form-field" id="user-company-field">
+          <label for="user-company">Company</label>
+          <select id="user-company" name="companyId"></select>
+          <p class="field-error" data-error-for="companyId" aria-live="polite"></p>
+        </div>
+        <p class="form-hint" id="user-company-static" hidden></p>
+        <div class="form-field checkbox-field" id="user-active-field" hidden>
+          <label class="checkbox" for="user-active">
+            <input type="checkbox" id="user-active" name="isActive" />
+            <span>Account is active (can sign in)</span>
+          </label>
+          <p class="field-error" data-error-for="isActive" aria-live="polite"></p>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="user-submit">Save member</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Confirmation dialog -->
+  <dialog id="confirm-dialog" class="modal modal-sm" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal-card">
+      <header class="modal-header">
+        <h2 id="confirm-title">Confirm action</h2>
+        <button type="button" class="icon-button" id="confirm-close" aria-label="Close confirmation">✕</button>
+      </header>
+      <div class="modal-body">
+        <p id="confirm-message"></p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="confirm-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">Delete</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

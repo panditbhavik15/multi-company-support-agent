@@ -1,6 +1,6 @@
 # TriageIQ — SCALE Roadmap
 
-**Status:** Stage 1 Complete (2026-12-27)
+**Status:** Stage 1 Complete (2026-12-27); Stage 3 core support system implemented (2026-12-27, see note below)
 **Execution Rule:** Each stage runs its tests, summarizes changes/files/failures honestly, and passes acceptance criteria before advancing.
 
 ---
@@ -34,6 +34,8 @@ flowchart LR
   - Lock MVP boundaries prior to Stage 3 implementation.
 
 ### Phase C — Creation
+
+> **Stage 3 scope note (2026-12-27):** The planned Stage 3 work was replaced for this cycle by **Stage 3: Core Support System** (persistence, auth, RBAC, multi-company workspaces, ticket lifecycle, dashboard, secure APIs, tests, docs). It is implemented on branch `feat/stage-3-core-support-system`. See `docs/ARCHITECTURE.md` section 8, `docs/API_SPECIFICATION.md`, and `docs/DATABASE_SCHEMA.md`. The AI provider work listed under Stage 3 below is not done yet and moves to a later stage.
 
 - **Stage 3: AI-Powered Ticket Processing**
   - Fix all verified engine bugs (`BUG-01`–`BUG-10`, `SEC-01`): word-boundary matching, `'sue'`/`'hack'` false positives, 20-char boundary gap, null/type guards, company cross-check & registry validation, severity-aware tie-breaking, typo fix.
