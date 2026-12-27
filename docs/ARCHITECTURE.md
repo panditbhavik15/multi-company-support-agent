@@ -1,6 +1,6 @@
 # TriageIQ — Architecture
 
-**Status:** Proposed Architecture (Baseline vs Target) — Confirm Key Decisions in Stage 2 (2026-12-27)
+**Status:** Stage 3 core support system implemented (2026-12-27). See section 8 for the code that exists now. Sections 1 to 7 remain the baseline and target design for later stages.
 **Repository:** `multi-company-support-agent`
 
 ---
@@ -202,3 +202,74 @@ erDiagram
 3. **LLM Providers:** Support OpenAI (`OPENAI_API_KEY`), Anthropic (`ANTHROPIC_API_KEY`), and Google Gemini (`GEMINI_API_KEY`) via native `fetch` REST calls + `deterministic` grounded fallback when unconfigured.
 4. **Hosting Target (for Stage 8 docs):** Document Docker + Node.js runtime (compatible with Render/Fly.io/Railway/Cloud Run) without claiming live deployment unless executed.
 5. **Font Loading:** Replace external Google Fonts CDN links in `index.html` with privacy-friendly system font stack (or optional self-hosted/opt-in) so the CSP stays `default-src 'self'` with zero third-party IP leakage.
+
+---
+
+## 8. Stage 3 Implementation Status (Core Support System)
+
+**Status:** Implemented and tested on branch `feat/stage-3-core-support-system` (2026-12-27).
+This stage delivers the multi-tenant support core. Sections 2 and 5 above describe the wider target; the items below are the code that exists now.
+
+### 8.1 What Is Built
+
+```mermaid
+flowchart LR
+    B["Browser"] --> P["Static pages: / (classic), /login, /dashboard"]
+    B -->|"JSON + session cookie"| S["node:http server (src/server/app.js)"]
+    S --> A["Auth + RBAC + rate limit"]
+    S --> H["Handlers: auth, companies, tickets, users, analytics, pages"]
+    H --> R["Repositories (tenant-scoped)"]
+    H --> C["Deterministic classifier (src/ai/triage-classifier.js)"]
+    R --> DB["SQLite via node:sqlite (data/triageiq.db)"]
+    S --> L["JSON logger with redaction"]
+```
+
+| Area | Implementation |
+| --- | --- |
+| Server | `src/server/app.js` route table, `http.js` JSON/cookies/headers, `index.js` startup and graceful shutdown |
+| Auth | `handlers/auth.js`, `server/auth.js`, `security/passwords.js`, `db/repositories/sessions.js` |
+| RBAC | `security/rbac.js`, `domain/constants.js`, `requirePermission` in every handler |
+| Tenant isolation | `buildTenantScope` plus `tenantClause` in `db/sql.js`, applied in every repository query |
+| Companies | `handlers/companies.js`, `db/repositories/companies.js` |
+| Tickets | `handlers/tickets.js`, `db/repositories/tickets.js`, `messages.js`, `activity.js` |
+| Team | `handlers/users.js`, `db/repositories/users.js` |
+| Analytics and audit | `handlers/analytics.js`, `db/repositories/analytics.js`, `audit.js` |
+| Database | `migrations/001_initial_schema.sql` (roles, companies, users, sessions, support_tickets, ticket_messages, ticket_activity, audit_logs), `migrate.js`, `seed.js` |
+| Frontend | Preserved classic console at `/`; `login.html` and `login.js`; `dashboard.html`, `dashboard.css`, `dashboard.js` |
+| Tests | 8 files, 35 tests, real HTTP servers with temporary SQLite databases |
+
+### 8.2 Data Flow
+
+1. Browser sends a request with the `triageiq_session` cookie.
+2. `loadRequestAuth` hashes the token (SHA-256) and looks up an active, unexpired, unrevoked session.
+3. The rate limiter checks the user or IP.
+4. The handler calls `requirePermission`. A failure returns `401` or `403`.
+5. The handler builds a tenant scope. Non-super users are bound to their own company; customers are bound to their own tickets.
+6. The repository runs SQL with the tenant clause. A missing row returns `404`.
+7. Mutations run in a transaction. Ticket changes write activity rows. Security-relevant changes write audit rows with redacted metadata and a hashed IP.
+8. The response uses the `{ data }` or `{ error }` envelope with security headers.
+
+### 8.3 Stage 3 Decisions
+
+All technical choices are recorded in [`TECH_STACK_DECISIONS.md`](TECH_STACK_DECISIONS.md). The main points:
+
+- Node.js 22.13+ (Node 24 recommended), zero dependencies, ES modules.
+- SQLite via `node:sqlite`; forward-only SQL migrations; idempotent seed.
+- Opaque session tokens stored hashed; scrypt password hashes; `HttpOnly` cookie.
+- Deterministic server classifier. No external AI provider is called.
+- Vanilla HTML, CSS, and JavaScript. No dynamic `innerHTML`.
+
+### 8.4 Differences from the Wider Target
+
+- Tables not yet created: `company_policies`, `knowledge_documents`, `knowledge_chunks`, `ai_processing_results`, `escalation_records`.
+- No LLM provider abstraction, retrieval, or response validation yet. Those belong to the AI and knowledge stages.
+- Status values follow the Stage 3 request (`open`, `in_progress`, `pending`, `resolved`, `closed`) instead of the earlier `auto_replied` or `escalated` set in section 5.
+- `platform_admin` in section 5 is named `super_admin` in code and in the `roles` table.
+- The classic console still uses the browser engine. The server classifier runs only when a ticket is created through the API or dashboard.
+
+### 8.5 Related Documents
+
+- [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md)
+- [`API_SPECIFICATION.md`](API_SPECIFICATION.md)
+- [`DEVELOPMENT_SETUP.md`](DEVELOPMENT_SETUP.md)
+- [`TECH_STACK_DECISIONS.md`](TECH_STACK_DECISIONS.md)

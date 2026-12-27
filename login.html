@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — TriageIQ</title>
+  <meta name="description" content="Sign in or create an account for the TriageIQ multi-company support workspace." />
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body class="auth-page">
+  <a class="skip-link" href="#auth-main">Skip to sign in form</a>
+
+  <div class="auth-shell">
+    <section class="auth-brand" aria-label="About TriageIQ">
+      <div class="auth-brand-top">
+        <a class="brand brand-on-dark" href="/" aria-label="TriageIQ home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="2" y="2" width="28" height="28" rx="8" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M10 16h12M16 10v12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">Triage<span>IQ</span></span>
+        </a>
+        <button type="button" class="theme-toggle auth-theme-toggle" id="theme-toggle" aria-label="Switch color theme" aria-pressed="false">
+          <span class="theme-toggle-icon" id="theme-toggle-icon" aria-hidden="true">◐</span>
+          <span id="theme-toggle-label">Theme</span>
+        </button>
+      </div>
+
+      <div class="auth-brand-copy">
+        <p class="eyebrow eyebrow-on-dark">Multi-company support workspace</p>
+        <h1>One support desk for every company you manage.</h1>
+        <p class="auth-lead">
+          TriageIQ keeps tickets, teams, and companies in separate workspaces. Every request is
+          classified, risk-scored, and tracked from open to resolved.
+        </p>
+        <ul class="auth-feature-list">
+          <li>
+            <span class="feature-check" aria-hidden="true">✓</span>
+            <span><strong>Tenant-isolated workspaces.</strong> Companies only see their own tickets, users, and reports.</span>
+          </li>
+          <li>
+            <span class="feature-check" aria-hidden="true">✓</span>
+            <span><strong>Role-based access.</strong> Super Admins, Company Admins, Support Agents, and Customers each get the right tools.</span>
+          </li>
+          <li>
+            <span class="feature-check" aria-hidden="true">✓</span>
+            <span><strong>Live ticket lifecycle.</strong> Statuses, priorities, assignments, internal notes, and an audit trail backed by a real database.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="auth-brand-footer">
+        <a href="/" class="auth-console-link">Open the classic triage console →</a>
+        <p>Local demo workspace · No external services required</p>
+      </div>
+    </section>
+
+    <main class="auth-main" id="auth-main" tabindex="-1">
+      <div class="auth-card">
+        <div class="auth-card-head">
+          <p class="eyebrow" id="auth-mode-eyebrow">Welcome back</p>
+          <h2 id="auth-heading">Sign in to TriageIQ</h2>
+          <p class="muted" id="auth-subheading">Use your workspace email and password.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="auth-tab is-active" id="tab-login" role="tab" aria-selected="true" aria-controls="login-form" data-mode="login">Sign in</button>
+          <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false" aria-controls="register-form" data-mode="register">Create account</button>
+        </div>
+
+        <div class="auth-banner" id="bootstrap-banner" hidden>
+          <strong>Platform setup:</strong> no accounts exist yet. The first account you create becomes the
+          <strong>Super Admin</strong> and can onboard companies and teams.
+        </div>
+
+        <div class="form-alert" id="auth-alert" role="alert" hidden></div>
+
+        <form id="login-form" class="auth-form" novalidate>
+          <div class="form-field">
+            <label for="login-email">Email address</label>
+            <input type="email" id="login-email" name="email" autocomplete="email" placeholder="you@company.com" required />
+            <p class="field-error" data-error-for="email" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="Enter your password" required />
+            <p class="field-error" data-error-for="password" aria-live="polite"></p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="login-submit">Sign in</button>
+          <p class="form-hint">Need a password reset? Contact your company administrator. Email-based reset is not available in this release.</p>
+        </form>
+
+        <form id="register-form" class="auth-form" novalidate hidden>
+          <div class="form-field">
+            <label for="register-name">Full name</label>
+            <input type="text" id="register-name" name="name" autocomplete="name" placeholder="Your name" required minlength="2" maxlength="100" />
+            <p class="field-error" data-error-for="name" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label for="register-email">Email address</label>
+            <input type="email" id="register-email" name="email" autocomplete="email" placeholder="you@company.com" required />
+            <p class="field-error" data-error-for="email" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label for="register-password">Password</label>
+            <input type="password" id="register-password" name="password" autocomplete="new-password" placeholder="At least 8 characters with a letter and a number" required minlength="8" />
+            <p class="form-hint">Use 8–128 characters with at least one letter and one number.</p>
+            <p class="field-error" data-error-for="password" aria-live="polite"></p>
+          </div>
+          <div class="form-field" id="register-company-field">
+            <label for="register-company">Company workspace</label>
+            <select id="register-company" name="companyId" required>
+              <option value="">Select your company…</option>
+            </select>
+            <p class="form-hint" id="register-company-hint">Customer accounts are linked to the company you select.</p>
+            <p class="field-error" data-error-for="companyId" aria-live="polite"></p>
+          </div>
+          <div class="form-field" id="register-role-note">
+            <p class="form-hint" id="register-role-hint">New public accounts are created with the <strong>Customer</strong> role. Admins and agents are added by a company or platform administrator.</p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="register-submit">Create account</button>
+        </form>
+      </div>
+      <p class="auth-footnote">Protected by session cookies, server-side role checks, and rate limiting.</p>
+    </main>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>

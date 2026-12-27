@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TriageIQ — AI Support Triage Agent</title>
   <meta name="description" content="Intelligent support triage agent for HackerRank, Claude, and Visa. Automatically classify, route, and respond to support tickets." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="index.css" />
 </head>
 <body>
@@ -31,10 +28,13 @@
         </div>
         <span class="logo-text">Triage<span class="logo-accent">IQ</span></span>
       </div>
-      <div class="header-badges">
-        <span class="badge badge-hr" title="HackerRank">HR</span>
-        <span class="badge badge-cl" title="Claude">CL</span>
-        <span class="badge badge-vi" title="Visa">VI</span>
+      <div class="header-actions">
+        <div class="header-badges" aria-label="Supported companies">
+          <span class="badge badge-hr" title="HackerRank">HR</span>
+          <span class="badge badge-cl" title="Claude">CL</span>
+          <span class="badge badge-vi" title="Visa">VI</span>
+        </div>
+        <a class="header-link" href="/dashboard">Open Dashboard</a>
       </div>
     </div>
   </header>
